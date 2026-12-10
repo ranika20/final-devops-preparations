@@ -1,0 +1,9 @@
+.env
+.env.*
+node_modules/
+dist/
+.terraform/
+*.tfstate.*
+*.tfvars.*
+*.log
+.vscode/
