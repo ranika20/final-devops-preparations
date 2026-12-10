@@ -1,0 +1,87 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    parameters {
+        string(
+            name: 'DOCKERHUB_USERNAME',
+            defaultValue: 'ranika20',
+            description: 'Docker Hub username for the image repository'
+        )
+        string(
+            name: 'IMAGE_NAME',
+            defaultValue: 'final-devops-app',
+            description: 'Docker image repository name'
+        )
+        booleanParam(
+            name: 'PUSH_IMAGE',
+            defaultValue: false,
+            description: 'Push built Docker image to Docker Hub (requires dockerhub-credentials)'
+        )
+    }
+
+    environment {
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install & Test') {
+            steps {
+                dir('app') {
+                    sh 'npm ci'
+                    sh 'npm test'
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    def fullImage = "${params.DOCKERHUB_USERNAME}/${params.IMAGE_NAME}"
+                    sh "docker build -t ${fullImage}:${IMAGE_TAG} -t ${fullImage}:latest ./app"
+                }
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            when {
+                expression { return params.PUSH_IMAGE }
+            }
+            steps {
+                script {
+                    def fullImage = "${params.DOCKERHUB_USERNAME}/${params.IMAGE_NAME}"
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'dockerhub-credentials',
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_PASS'
+                        )
+                    ]) {
+                        sh '''
+                            set +x
+                            echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        '''
+                        sh "docker push ${fullImage}:${IMAGE_TAG}"
+                        sh "docker push ${fullImage}:latest"
+                    }
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout || true'
+                }
+            }
+        }
+    }
+}

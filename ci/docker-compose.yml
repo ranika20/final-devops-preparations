@@ -1,0 +1,18 @@
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: final-devops-jenkins
+    # Root is required to access the mounted Docker socket on Docker Desktop.
+    user: root
+    ports:
+      - "8080:8080"
+      - "50050:50050"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

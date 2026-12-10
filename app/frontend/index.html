@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Final DevOps App</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1>Final DevOps App</h1>
+          <p class="subtitle">Express &amp; MongoDB status dashboard</p>
+        </div>
+        <button id="refresh-btn" type="button" class="btn">Refresh</button>
+      </header>
+
+      <section class="card" aria-labelledby="health-heading">
+        <div class="card-header">
+          <h2 id="health-heading">Service Health</h2>
+          <span id="last-updated" class="muted">Loading...</span>
+        </div>
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="label">App Status</span>
+            <span id="app-status" class="badge badge-neutral">checking</span>
+          </div>
+          <div class="status-item">
+            <span class="label">Database</span>
+            <span id="db-status" class="badge badge-neutral">checking</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="items-heading">
+        <div class="card-header">
+          <h2 id="items-heading">Items</h2>
+          <span id="items-count" class="muted"></span>
+        </div>
+        <p id="items-message" class="message" hidden></p>
+        <ul id="items-list" class="items-list"></ul>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

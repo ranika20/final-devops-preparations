@@ -20,4 +20,4 @@ USER node
 EXPOSE 3000
 
 # 8
-CMD ["node", "app.js"]
+CMD ["node", "backend/app.js"]

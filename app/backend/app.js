@@ -1,4 +1,5 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const express = require("express");
 const mongoose = require("mongoose");
@@ -21,10 +22,7 @@ const itemSchema = new mongoose.Schema(
 const Item = mongoose.model("Item", itemSchema);
 
 app.use(express.json());
-
-app.get("/", (_request, response) => {
-  response.send("Hello from the Node.js app");
-});
+app.use(express.static(path.join(__dirname, "..", "frontend")));
 
 app.get("/health", (_request, response) => {
   response.json({
@@ -35,6 +33,9 @@ app.get("/health", (_request, response) => {
 
 app.get("/items", async (_request, response, next) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      return response.status(503).json({ error: "Database not connected" });
+    }
     const items = await Item.find().sort({ createdAt: -1 });
     response.json(items);
   } catch (error) {

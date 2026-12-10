@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "Minimal Express and MongoDB application",
-  "main": "app.js",
+  "main": "backend/app.js",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js"
+    "start": "node backend/app.js",
+    "dev": "nodemon backend/app.js",
+    "test": "node --test backend/app.test.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
